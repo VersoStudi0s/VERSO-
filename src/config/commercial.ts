@@ -2,12 +2,6 @@
 // cada proposta define seus próprios valores.
 
 export const commercial = {
-  /**
-   * Faixa de entrada usada como referência pública.
-   * Para esconder a faixa, troque `showRange` para false.
-   */
-  downPayment: { min: 40, max: 50, showRange: true },
-
   freePrototype: {
     includes: [
       "Uma tela ou uma proposta visual inicial",
@@ -22,9 +16,4 @@ export const commercial = {
   },
 } as const;
 
-export const downPaymentText = () => {
-  const { min, max, showRange } = commercial.downPayment;
-  return showRange
-    ? `Entrada definida na proposta, normalmente entre ${min}% e ${max}% do valor.`
-    : "Entrada definida na proposta, de acordo com o projeto.";
-};
+export const downPaymentText = () => "Pagamento: 50% para começar e 50% na entrega.";

@@ -31,7 +31,16 @@ for (const route of staticRoutes) {
   html = setAttr(html, /(<meta property="og:url" content=")[^"]*/, page.url);
   html = setAttr(html, /(<meta property="og:image" content=")[^"]*/, page.imageUrl);
   html = setAttr(html, /(<link rel="canonical" href=")[^"]*/, page.url);
+  // O CSS do menu é de um chunk separado: sem este link ele só chegaria depois do JavaScript.
+  const routeCss =
+    route === "/menu"
+      ? assets
+          .filter((file) => /^MenuPage-.*\.css$/.test(file))
+          .map((file) => `<link rel="stylesheet" href="/assets/${file}">`)
+          .join("")
+      : "";
   const extraHead = [
+    routeCss,
     preload,
     page.noindex ? '<meta name="robots" content="noindex">' : "",
     page.jsonLd ? `<script type="application/ld+json">${page.jsonLd}</script>` : "",

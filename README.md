@@ -32,16 +32,21 @@ npm test
 
 Revisão de segurança, paleta 60-30-10 e design, com medições: [`docs/REVISAO.md`](docs/REVISAO.md).
 
+## Menu de serviços e preços
+
+`/menu` é uma página independente, para enviar por WhatsApp e Instagram: https://verso-e5t.pages.dev/menu (depois de publicada). O portfólio não tem link para ela.
+
 ## Onde editar
 
 | O quê | Arquivo |
 | --- | --- |
 | WhatsApp, Instagram, e-mail, URL do site | `src/config/site.ts` (ou variáveis em `.env.example`) |
-| Entrada (%) e regras do protótipo grátis | `src/config/commercial.ts` |
+| Texto de pagamento e regras do protótipo grátis | `src/config/commercial.ts` |
 | Serviços | `src/content/services.ts` |
 | Projetos e estudos de caso | `src/content/projects.ts` |
 | Etapas do processo | `src/content/process.ts` |
-| Pacotes e preços (hoje vazio e oculto) | `src/content/pricing.ts` |
+| Pacotes e preços da página inicial (hoje vazio e oculto) | `src/content/pricing.ts` |
+| Menu de preços (`/menu`): serviços, pacotes, planos e condições. Depois, rode `npm run test:data` | `src/content/menu.ts` |
 | Cores (OKLCH, 60-30-10), temas claro/escuro, fontes, escala de espaço, sombras | `src/styles/tokens.css` |
 | Imagem de compartilhamento e ícones | `npm run og-image` (gera a partir de `scripts/make-og-image.mjs`) |
 

@@ -17,6 +17,7 @@ const check = (name, ok, detail = "") => {
 
 const newPage = async (viewport, options = {}) => {
   const context = await browser.newContext({ viewport, ...options });
+  context.setDefaultTimeout(8000);
   const page = await context.newPage();
   const errors = [];
   const thirdParty = [];
@@ -81,8 +82,9 @@ for (const [width, height] of [
   check("Link de e-mail presente", external.some((href) => href.startsWith("mailto:")));
   check(
     "Canal de conversa configurado",
-    external.some((href) => href.startsWith("https://wa.me/") || href === "https://ig.me/m/versostudioss"),
+    external.some((href) => href.startsWith("https://wa.me/5514997177774")),
   );
+  check("Entrada 50/50", (await page.locator("#como-funciona").textContent()).includes("50% para começar e 50% na entrega"));
   check("Sem links vazios ou #", hrefs.every((href) => href && href !== "#"));
 
   const internal = [...new Set(hrefs.filter((href) => href.startsWith("/") && !href.startsWith("//")))];
@@ -182,7 +184,7 @@ for (const [width, height] of [
 // 5. Conteúdo sem JavaScript (pré-renderizado) e metadados.
 {
   const { context, page } = await newPage({ width: 1280, height: 800 }, { javaScriptEnabled: false });
-  for (const path of ["/", "/projetos/versary", "/projetos/gymflow", "/projetos/ritmo-fitness", "/projetos/cafe-aurora", "/privacidade"]) {
+  for (const path of ["/", "/projetos/versary", "/projetos/gymflow", "/projetos/ritmo-fitness", "/projetos/cafe-aurora", "/privacidade", "/menu"]) {
     await page.goto(new URL(path, base).href);
     const h1 = await page.locator("h1").first().innerText().catch(() => "");
     const meta = await page.evaluate(() => ({
@@ -217,6 +219,8 @@ for (const [path, width] of [
   ["/", 1440],
   ["/projetos/versary", 390],
   ["/privacidade", 1280],
+  ["/menu", 390],
+  ["/menu", 1440],
 ]) {
   const { context, page } = await newPage({ width, height: 900 }, { reducedMotion: "reduce" });
   await page.goto(new URL(path, base).href, { waitUntil: "networkidle" });
@@ -226,6 +230,111 @@ for (const [path, width] of [
     violations.length === 0,
     violations.map((violation) => `${violation.id} (${violation.nodes.length})`).join(", "),
   );
+  await context.close();
+}
+
+// 8. Menu de serviços e preços (/menu).
+const menu = `${base}/menu`;
+for (const [width, height] of [[320, 640], [360, 740], [390, 844], [768, 1024], [1024, 768], [1280, 800], [1440, 900], [1920, 1080]]) {
+  const { context, page, errors } = await newPage({ width, height });
+  await page.goto(menu, { waitUntil: "networkidle" });
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+  const outside = await page.$$eval(".menu-row__price", (prices) =>
+    prices.filter((price) => { const box = price.getBoundingClientRect(); return box.width === 0 || box.right > window.innerWidth; }).length,
+  );
+  check(`menu ${width}px sem rolagem horizontal e com preços visíveis`, overflow <= 0 && outside === 0, `excesso ${overflow}px, ${outside} preços fora`);
+  check(`menu ${width}px sem erros no console`, errors.length === 0, errors.join(" | "));
+  await context.close();
+}
+
+{
+  const { context, page } = await newPage({ width: 390, height: 844 }, { reducedMotion: "reduce" });
+  await page.goto(menu, { waitUntil: "networkidle" });
+  await page.evaluate(() => document.querySelector(".consent")?.remove());
+  const quotes = await page.$$eval("[data-quote]", (links) => links.map((link) => ({ href: link.href, name: link.dataset.name })));
+  check("menu tem 100 botões de orçamento", quotes.length === 100, String(quotes.length));
+  check("orçamentos vão para o WhatsApp da VERSO*", quotes.length > 0 && quotes.every((q) => q.href.startsWith("https://wa.me/5514997177774?text=")));
+  const wrong = quotes.filter((q) => !(new URL(q.href).searchParams.get("text") ?? "").includes(q.name));
+  check("mensagem leva o nome do serviço inteiro", quotes.length > 0 && wrong.length === 0, wrong.map((q) => q.name).join(", "));
+  check("sem navegação do portfólio", (await page.locator(".header__menu-btn, .floating, .footer").count()) === 0);
+
+  const visibleSections = () =>
+    page.$$eval("main section[id]", (sections) => sections.filter((el) => el.offsetParent !== null).map((el) => el.id).join(","));
+  const all = await visibleSections();
+  check("seções na ordem", all === "inicio,pacotes,web,branding,social,audiovisual,publicidade,ui-ux,graficos,complementares,sob-medida,suporte,assistencia,como-funciona,contato", all);
+
+  await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+  const branding = page.locator(".menu-filters button", { hasText: "Branding" });
+  await branding.click();
+  await page.waitForTimeout(300);
+  const filtered = await visibleSections();
+  check("filtro mostra a categoria, condições e contato", filtered === "inicio,branding,como-funciona,contato", filtered);
+  const top = await page.locator("#branding").evaluate((el) => el.getBoundingClientRect().top);
+  check("categoria filtrada fica na tela", top >= 0 && top < 844 / 2, `topo em ${Math.round(top)}px`);
+  await page.locator(".menu-filters button", { hasText: "Tudo" }).click();
+  check("Tudo restaura as seções", (await visibleSections()) === all);
+
+  await branding.focus();
+  await page.keyboard.press("Shift+Tab");
+  await page.keyboard.press("Tab");
+  await page.keyboard.press("Enter");
+  check("filtro por teclado", (await branding.getAttribute("aria-pressed")) === "true");
+  check("foco visível no filtro", (await branding.evaluate((el) => getComputedStyle(el).outlineStyle)) !== "none");
+
+  const hrefs = await page.$$eval("#contato a", (links) => links.map((link) => link.getAttribute("href")));
+  check("contato: Instagram e e-mail", hrefs.includes("https://www.instagram.com/versostudioss/") && hrefs.some((h) => h.startsWith("mailto:contato.versostudio@gmail.com")), hrefs.join(" "));
+  await context.close();
+}
+
+{
+  const { context, page } = await newPage({ width: 390, height: 844 });
+  await page.goto(`${menu}#branding`, { waitUntil: "networkidle" });
+  await page.waitForTimeout(800);
+  const [top, headerBottom] = await page.evaluate(() => [
+    document.querySelector("#branding")?.getBoundingClientRect().top ?? -999,
+    document.querySelector(".menu-header")?.getBoundingClientRect().bottom ?? 999,
+  ]);
+  check("link direto /menu#branding abre abaixo do cabeçalho", top >= headerBottom - 1 && top < 422, `topo ${Math.round(top)}, cabeçalho ${Math.round(headerBottom)}`);
+  await context.close();
+}
+
+{
+  const { context, page } = await newPage({ width: 390, height: 844 }, { javaScriptEnabled: false });
+  await page.goto(menu);
+  const visible = await page.locator("[data-quote]:visible").count();
+  check("menu completo sem JavaScript", visible === 100, String(visible));
+  await page.goto(menu);
+  const share = await page.evaluate(() => document.querySelector('meta[property="og:image"]')?.content ?? "");
+  const image = await page.request.get(new URL("/images/verso-menu-og.jpg", base).href);
+  check("menu tem imagem própria de compartilhamento", share.endsWith("/images/verso-menu-og.jpg") && (image.headers()["content-type"] ?? "").startsWith("image/jpeg"), share);
+  await page.goto(base);
+  check("portfólio não tem link para o menu", (await page.locator('a[href^="/menu"]').count()) === 0);
+  await context.close();
+}
+
+for (const width of [1024, 1440]) {
+  const { context, page } = await newPage({ width, height: 900 });
+  await page.goto(`${menu}#branding`, { waitUntil: "networkidle" });
+  await page.waitForTimeout(800);
+  const box = await page.evaluate(() => {
+    const list = document.querySelector(".menu-filters");
+    const header = document.querySelector(".menu-header").getBoundingClientRect();
+    return {
+      extra: list.scrollWidth - list.clientWidth,
+      spill: list.getBoundingClientRect().bottom - header.bottom,
+      gap: document.querySelector("#branding").getBoundingClientRect().top - header.bottom,
+    };
+  });
+  check(`menu ${width}px: todos os filtros cabem no cabeçalho`, box.extra <= 0 && box.spill <= 0.5, JSON.stringify(box));
+  check(`menu ${width}px: âncora abre abaixo do cabeçalho`, box.gap >= -1 && box.gap < 300, JSON.stringify(box));
+  await context.close();
+}
+
+{
+  const { context, page } = await newPage({ width: 390, height: 844 }, { javaScriptEnabled: false });
+  await page.goto(menu, { waitUntil: "networkidle" });
+  const position = await page.locator(".menu-header").evaluate((el) => getComputedStyle(el).position);
+  check("menu estilizado antes do JavaScript", position === "sticky", position);
   await context.close();
 }
 

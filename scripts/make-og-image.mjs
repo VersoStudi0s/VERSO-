@@ -1,4 +1,4 @@
-// Gera public/images/verso-og.jpg (1200×630), public/favicon.png e public/apple-touch-icon.png.
+// Gera public/images/verso-og.jpg e verso-menu-og.jpg (1200×630), public/favicon.png e public/apple-touch-icon.png.
 // Uso: npm run og-image
 import { chromium } from "playwright";
 import { existsSync, readFileSync } from "node:fs";
@@ -36,6 +36,12 @@ h1 em{font:italic 600 120px/0.8 Corm;color:#FF2E1F;text-transform:none}
 <p class="foot">Sites · Identidade visual · Redes sociais</p>
 <div class="stamp">Protótipo<br>grátis</div></body></html>`;
 
+// Variação para o link do menu de preços (/menu).
+const menuOg = og
+  .replace(/<h1>.*?<\/h1>/, "<h1>Serviços<br>e preços<em>.</em></h1>")
+  .replace("Sites · Identidade visual · Redes sociais", "Sites · Marca · Redes sociais · Audiovisual")
+  .replace(/<div class="stamp">.*?<\/div>/, '<div class="stamp">Tabela<br>2026</div>');
+
 const icon = (size) => `<html><style>${fonts}
 body{width:${size}px;height:${size}px;background:#0B0B0B;display:grid;place-items:center;border-radius:${size * 0.18}px}
 span{font:400 ${size * 0.78}px/1 Anton;color:#F2EEE6;position:relative;top:${size * 0.02}px}
@@ -51,6 +57,7 @@ const shot = async (html, width, height, path, type) => {
   await page.close();
 };
 await shot(og, 1200, 630, "public/images/verso-og.jpg", "jpeg");
+await shot(menuOg, 1200, 630, "public/images/verso-menu-og.jpg", "jpeg");
 await shot(icon(64), 64, 64, "public/favicon.png", "png");
 await shot(icon(180), 180, 180, "public/apple-touch-icon.png", "png");
 await browser.close();

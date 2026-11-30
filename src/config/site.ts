@@ -27,8 +27,8 @@ export const site = {
 } as const;
 
 export const channels = {
-  /** Número comercial (só dígitos). Pendente: definir VITE_WHATSAPP_NUMBER. */
-  whatsapp: onlyDigits(import.meta.env.VITE_WHATSAPP_NUMBER),
+  /** Número comercial (só dígitos). VITE_WHATSAPP_NUMBER substitui o padrão. */
+  whatsapp: onlyDigits(import.meta.env.VITE_WHATSAPP_NUMBER) || "5514997177774",
   instagram: {
     handle: "versostudioss",
     url: "https://www.instagram.com/versostudioss/",

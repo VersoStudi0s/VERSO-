@@ -24,6 +24,14 @@ export const pageMeta = (path: string): PageMeta => {
       path: clean,
       image: ogImage,
     };
+  if (clean === "/menu")
+    return {
+      title: "Serviços e preços | VERSO*",
+      description:
+        "Consulte serviços, pacotes e preços da VERSO*, estúdio de design e tecnologia, e peça seu orçamento pelo WhatsApp.",
+      path: clean,
+      image: "/images/verso-menu-og.jpg",
+    };
   if (clean === "/privacidade")
     return {
       title: "Privacidade | VERSO*",

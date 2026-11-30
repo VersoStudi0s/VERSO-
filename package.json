@@ -8,6 +8,7 @@
     "build": "vue-tsc --noEmit && vite build && vite build --ssr src/entry-server.ts --outDir .prerender && node scripts/prerender.mjs",
     "preview": "vite preview --host 0.0.0.0 --port 4180",
     "test": "node scripts/test-site.mjs",
+    "test:data": "node scripts/test-menu-data.mjs",
     "og-image": "node scripts/make-og-image.mjs"
   },
   "dependencies": {

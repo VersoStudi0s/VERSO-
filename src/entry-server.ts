@@ -8,7 +8,7 @@ import { absoluteUrl, organizationJsonLd, pageMeta } from "./lib/seo";
 import { site } from "./config/site";
 
 export const siteUrl = site.url;
-export const staticRoutes = ["/", ...projects.map((project) => `/projetos/${project.slug}`), "/privacidade", "/404"];
+export const staticRoutes = ["/", ...projects.map((project) => `/projetos/${project.slug}`), "/privacidade", "/menu", "/404"];
 
 export const render = async (url: string) => {
   const app = createSSRApp(App);

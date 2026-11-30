@@ -11,6 +11,7 @@ export const createAppRouter = () => {
     routes: [
       { path: "/", component: HomePage },
       { path: "/projetos/:slug", component: () => import("./pages/ProjectPage.vue") },
+      { path: "/menu", component: () => import("./pages/MenuPage.vue"), meta: { bare: true } },
       { path: "/privacidade", component: () => import("./pages/PrivacyPage.vue") },
       { path: "/:pathMatch(.*)*", component: () => import("./pages/NotFoundPage.vue") },
     ],
@@ -18,7 +19,8 @@ export const createAppRouter = () => {
       if (saved) return saved;
       if (to.hash) {
         const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-        return { el: to.hash, behavior: reduce || from.path !== to.path ? "instant" : "smooth" };
+        // O menu tem cabeçalho mais alto; o roteador ignora scroll-margin.
+        return { el: to.hash, top: to.meta.bare ? (document.querySelector<HTMLElement>(".menu-header")?.offsetHeight ?? 128) : 0, behavior: reduce || from.path !== to.path ? "instant" : "smooth" };
       }
       if (to.path === from.path) return false;
       return { top: 0 };

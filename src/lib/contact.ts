@@ -45,6 +45,9 @@ export const defaultMessage = (context?: string) =>
     ? `${greeting} Vi o site de vocês e quero conversar sobre ${context}.`
     : `${greeting} Vi o site de vocês e quero conversar sobre um projeto.`;
 
+export const quoteMessage = (name: string, group: string) =>
+  `${greeting} Vi o menu de serviços e quero um orçamento de: ${name} (${group}).`;
+
 export const prototypeMessage = () =>
   `${greeting} Vi o site e quero pedir o protótipo gratuito para o meu negócio.`;
 

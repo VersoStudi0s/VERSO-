@@ -63,7 +63,7 @@ import { commercial, downPaymentText } from "../config/commercial";
             </ul>
           </div>
         </div>
-        <p class="prototype__payment">{{ downPaymentText() }} O restante e os prazos ficam por escrito na proposta.</p>
+        <p class="prototype__payment">{{ downPaymentText() }} Os prazos ficam por escrito antes de começar.</p>
         <ConversationLink position="processo" intent="prototipo" class="prototype__cta" />
       </div>
     </div>
